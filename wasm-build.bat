@@ -1,2 +1,5 @@
-call emcc --bind -Os -s ALLOW_MEMORY_GROWTH -s USE_WEBGL2=0 -s USE_LIBPNG=1 msdfgen-svg.cpp -o msdfgen-svg.js
-call python compose.py
+@echo off
+cd /d "%~dp0"
+call emcmake cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release || exit /b 1
+cmake --build build || exit /b 1
+python compose.py

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="668" height="74" viewBox="0 0 668 74" role="img" aria-labelledby="promo-title">
+  <title id="promo-title">From the creator of MSDFgen: Cardgine — Card and tabletop game engine</title>
+  <defs>
+    <linearGradient id="card-fade">
+      <stop stop-color="#17171c"/>
+      <stop offset=".34" stop-color="#17171c" stop-opacity=".58"/>
+      <stop offset=".42" stop-color="#17171c" stop-opacity="0"/>
+      <stop offset=".58" stop-color="#141414" stop-opacity="0"/>
+      <stop offset=".67" stop-color="#141414" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#141414"/>
+    </linearGradient>
+  </defs>
+  <rect x="295" width="373" height="74" fill="#141414"/>
+  <g class="cards">
+    <image href="promotion-header.webp" x="108" width="388" height="74"/>
+    <rect x="107" width="390" height="74" fill="url(#card-fade)"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text class="creator" x="12" y="28" font-size="16" font-weight="700" fill="#eee">From the creator of MSDFgen:</text>
+    <text class="tagline" x="367" y="54" font-weight="700" font-size="19" fill="#fff">Card and tabletop game engine</text>
+  </g>
+</svg>

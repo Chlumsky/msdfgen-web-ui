@@ -88,10 +88,10 @@ inline void skipWhitespace(const char *&cur, const char *end) {
 
 inline void skipWhitespaceAndComments(const char *&cur, const char *end) {
     skipWhitespace(cur, end);
-    while (cur+4 <= end && cur[0] == '<' && cur[1] == '!' && cur[2] == '-' && cur[3] == '-') {
+    while (end-cur >= 4 && cur[0] == '<' && cur[1] == '!' && cur[2] == '-' && cur[3] == '-') {
         cur += 4;
         while (cur < end) {
-            if (*cur == '-' && cur+3 <= end && cur[1] == '-' && cur[2] == '>') {
+            if (*cur == '-' && end-cur >= 3 && cur[1] == '-' && cur[2] == '>') {
                 cur += 3;
                 skipWhitespace(cur, end);
                 break;
@@ -163,7 +163,7 @@ inline bool encodeUTF8(char *&cur, char *end, unsigned long codepoint) {
     int length = 1;
     while (codepoint>>(1+5*length) && length < 6)
         ++length;
-    if (cur+length > end)
+    if (end-cur < length)
         return false;
     *cur++ = char((0xffu<<(8-length))|(codepoint>>((length-1)*6)));
     for (int i = 1; i < length; ++i)
@@ -233,18 +233,18 @@ inline bool parse(Consumer &consumer, const char *xmlStart, const char *xmlEnd) 
     const char *cur = xmlStart, *end = xmlEnd;
     int depth = 0;
     // BOM
-    if (cur+3 <= end && cur[0] == '\xef' && cur[1] == '\xbb' && cur[2] == '\xbf')
+    if (end-cur >= 3 && cur[0] == '\xef' && cur[1] == '\xbb' && cur[2] == '\xbf')
         cur += 3;
     for (skipWhitespaceAndComments(cur, end); cur < end; skipWhitespaceAndComments(cur, end)) {
         if (*cur == '<') {
             ++cur;
             // CDATA
-            if (cur+8 <= end && cur[0] == '!' && cur[1] == '[' && cur[2] == 'C' && cur[3] == 'D' && cur[4] == 'A' && cur[5] == 'T' && cur[6] == 'A' && cur[7] == '[') {
+            if (end-cur >= 8 && cur[0] == '!' && cur[1] == '[' && cur[2] == 'C' && cur[3] == 'D' && cur[4] == 'A' && cur[5] == 'T' && cur[6] == 'A' && cur[7] == '[') {
                 cur += 8;
                 const char *cdataStart = cur;
                 bool terminated = false;
                 while (cur < end) {
-                    if (*cur == ']' && cur+3 <= end && cur[1] == ']' && cur[2] == '>') {
+                    if (*cur == ']' && end-cur >= 3 && cur[1] == ']' && cur[2] == '>') {
                         const char *cdataEnd = cur;
                         if (!consumer.cdata(cdataStart, cdataEnd))
                             return false;
@@ -259,7 +259,7 @@ inline bool parse(Consumer &consumer, const char *xmlStart, const char *xmlEnd) 
                 continue;
             }
             // DOCTYPE
-            if (cur+8 <= end && cur[0] == '!' && cur[1] == 'D' && cur[2] == 'O' && cur[3] == 'C' && cur[4] == 'T' && cur[5] == 'Y' && cur[6] == 'P' && cur[7] == 'E' && !isNameChar(cur[8])) {
+            if (end-cur >= 9 && cur[0] == '!' && cur[1] == 'D' && cur[2] == 'O' && cur[3] == 'C' && cur[4] == 'T' && cur[5] == 'Y' && cur[6] == 'P' && cur[7] == 'E' && !isNameChar(cur[8])) {
                 cur += 8;
                 skipWhitespace(cur, end);
                 const char *doctypeStart = cur;
@@ -347,7 +347,7 @@ inline bool decode(const char *&start, const char *&end, char *bufferStart, char
                 if (bufferCur >= bufferEnd)
                     return false;
                 if (*inputCur == '&') {
-                    if (inputCur+4 <= inputEnd) {
+                    if (inputEnd-inputCur >= 4) {
                         // &lt;
                         if (inputCur[1] == 'l' && inputCur[2] == 't' && inputCur[3] == ';') {
                             inputCur += 4;
@@ -361,26 +361,26 @@ inline bool decode(const char *&start, const char *&end, char *bufferStart, char
                             continue;
                         }
                         // &amp;
-                        if (inputCur[1] == 'a' && inputCur[2] == 'm' && inputCur[3] == 'p' && inputCur+5 <= inputEnd && inputCur[4] == ';') {
+                        if (inputCur[1] == 'a' && inputCur[2] == 'm' && inputCur[3] == 'p' && inputEnd-inputCur >= 5 && inputCur[4] == ';') {
                             inputCur += 5;
                             *bufferCur++ = '&';
                             continue;
                         }
                         // &apos;
-                        if (inputCur[1] == 'a' && inputCur[2] == 'p' && inputCur[3] == 'o' && inputCur+6 <= inputEnd && inputCur[4] == 's' && inputCur[5] == ';') {
+                        if (inputCur[1] == 'a' && inputCur[2] == 'p' && inputCur[3] == 'o' && inputEnd-inputCur >= 6 && inputCur[4] == 's' && inputCur[5] == ';') {
                             inputCur += 6;
                             *bufferCur++ = '\'';
                             continue;
                         }
                         // &quot;
-                        if (inputCur[1] == 'q' && inputCur[2] == 'u' && inputCur[3] == 'o' && inputCur+6 <= inputEnd && inputCur[4] == 't' && inputCur[5] == ';') {
+                        if (inputCur[1] == 'q' && inputCur[2] == 'u' && inputCur[3] == 'o' && inputEnd-inputCur >= 6 && inputCur[4] == 't' && inputCur[5] == ';') {
                             inputCur += 6;
                             *bufferCur++ = '"';
                             continue;
                         }
                     }
                     // Numeric character code
-                    if (inputCur+2 <= inputEnd && inputCur[1] == '#') {
+                    if (inputEnd-inputCur >= 2 && inputCur[1] == '#') {
                         const char *inputPrev = inputCur;
                         inputCur += 2;
                         unsigned long charCode = 0;

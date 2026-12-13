@@ -1,0 +1,6 @@
+[submodule "msdf-atlas-gen"]
+	path = msdf-atlas-gen
+	url = https://github.com/Chlumsky/msdf-atlas-gen.git
+[submodule "skia-simplify"]
+	path = skia-simplify
+	url = https://github.com/Chlumsky/skia-simplify.git

@@ -1,3 +1,5 @@
 /emcc.bat
-/msdfgen-svg.js
-/msdfgen-svg.wasm
+/build/
+/logo.png
+/promotion-header.png
+/node_modules/
